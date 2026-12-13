@@ -16,6 +16,12 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Download libxposed api locally
+        run: |
+          mkdir -p local-repo/io/github/libxposed/api/102
+          curl -L https://jitpack.io/io/github/libxposed/api/102/api-102.aar -o local-repo/io/github/libxposed/api/102/api-102.aar
+          printf '<project>\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>io.github.libxposed</groupId>\n  <artifactId>api</artifactId>\n  <version>102</version>\n  <packaging>aar</packaging>\n</project>\n' > local-repo/io/github/libxposed/api/102/api-102.pom
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
