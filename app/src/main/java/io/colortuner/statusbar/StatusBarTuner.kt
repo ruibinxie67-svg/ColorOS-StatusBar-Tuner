@@ -24,7 +24,8 @@ class StatusBarTuner : XposedModule() {
     override fun onPackageLoaded(param: XposedModuleInterface.PackageLoadedParam) {
         if (param.packageName != SYSTEMUI) return
 
-        val cl = param.classLoader ?: return
+        // API 102 中，PackageLoadedParam 获取 ClassLoader 的正确方法是 getDefaultClassLoader()
+        val cl = param.defaultClassLoader ?: return
         if (processedLoaders.putIfAbsent(cl, true) != null) return
 
         log(Log.INFO, TAG, "SystemUI loaded, starting adaptive hook engine")
