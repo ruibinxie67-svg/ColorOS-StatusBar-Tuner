@@ -3,6 +3,7 @@ package io.colortuner.statusbar
 import android.provider.Settings
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 import java.util.concurrent.ConcurrentHashMap
@@ -24,7 +25,8 @@ class StatusBarTuner : XposedModule() {
     override fun onPackageLoaded(param: XposedModuleInterface.PackageLoadedParam) {
         if (param.packageName != SYSTEMUI) return
 
-        val cl = param.classLoader ?: return
+        // 使用官方 API：defaultClassLoader，而不是 classLoader
+        val cl = param.defaultClassLoader
         if (processedLoaders.putIfAbsent(cl, true) != null) return
 
         log(Log.INFO, TAG, "SystemUI loaded, starting adaptive hook engine")
@@ -80,9 +82,12 @@ class StatusBarTuner : XposedModule() {
 
             val density = view.resources.displayMetrics.density
             val offsetPx = spacingDp * density
-            val count = (view as android.view.ViewGroup).childCount
+            // 使用安全的类型转换，避免 ClassCastException
+            val vg = view as? ViewGroup ?: return
+            val count = vg.childCount
+            
             for (i in 0 until count) {
-                val child = view.getChildAt(i) ?: continue
+                val child = vg.getChildAt(i) ?: continue
                 if (offsetPx != 0f) {
                     child.translationX = child.translationX + offsetPx
                 }
