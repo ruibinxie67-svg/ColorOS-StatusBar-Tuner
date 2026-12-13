@@ -13,6 +13,8 @@ dependencyResolutionManagement {
     repositories {
         maven { url = uri("https://maven.aliyun.com/repository/public") }
         maven { url = uri("https://maven.aliyun.com/repository/google") }
+        // ⬇️ 明确添加 JitPack 仓库
+        maven { url = uri("https://jitpack.io") }
         google()
         mavenCentral()
     }
