@@ -30,5 +30,6 @@ android {
 }
 
 dependencies {
-    compileOnly("io.github.libxposed:api:102")
+    // 标准写法，从 Maven Central 拉取官方稳定版
+    compileOnly("io.github.libxposed:api:102.0.0")
 }
