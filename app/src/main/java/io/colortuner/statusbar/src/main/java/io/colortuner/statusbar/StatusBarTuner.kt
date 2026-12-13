@@ -25,11 +25,10 @@ class StatusBarTuner : XposedModule() {
     override fun onPackageLoaded(param: XposedModuleInterface.PackageLoadedParam) {
         if (param.packageName != SYSTEMUI) return
 
-        // 使用官方 API：defaultClassLoader，而不是 classLoader
-        val cl = param.defaultClassLoader
+        val cl = param.defaultClassLoader ?: return
         if (processedLoaders.putIfAbsent(cl, true) != null) return
 
-        log(Log.INFO, TAG, "SystemUI loaded, starting adaptive hook engine")
+        log(Log.INFO, TAG, "SystemUI loaded, starting hook engine")
 
         val candidates = listOf(
             "com.android.systemui.statusbar.phone.NotificationIconContainer",
@@ -65,7 +64,7 @@ class StatusBarTuner : XposedModule() {
                     }
                     result
                 }
-                log(Log.INFO, TAG, "HOOKED ${clazz.simpleName}.${m.name}(${m.parameterTypes.joinToString(",")})")
+                log(Log.INFO, TAG, "HOOKED ${clazz.simpleName}.${m.name}")
             } catch (t: Throwable) {
                 log(Log.WARN, TAG, "hook failed ${clazz.simpleName}.${m.name}: ${t.message}")
             }
@@ -82,7 +81,6 @@ class StatusBarTuner : XposedModule() {
 
             val density = view.resources.displayMetrics.density
             val offsetPx = spacingDp * density
-            // 使用安全的类型转换，避免 ClassCastException
             val vg = view as? ViewGroup ?: return
             val count = vg.childCount
             
@@ -96,7 +94,7 @@ class StatusBarTuner : XposedModule() {
                     child.scaleY = scale
                 }
             }
-            log(Log.DEBUG, TAG, "modified $count children offsetPx=$offsetPx scale=$scale")
+            log(Log.DEBUG, TAG, "modified $count children")
         } catch (t: Throwable) {
             log(Log.WARN, TAG, "applyModification failed: ${t.message}")
         }
