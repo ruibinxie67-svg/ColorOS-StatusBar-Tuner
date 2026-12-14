@@ -3,6 +3,7 @@ package io.colortuner.statusbar
 import android.provider.Settings
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 import java.util.concurrent.ConcurrentHashMap
@@ -21,14 +22,13 @@ class StatusBarTuner : XposedModule() {
         log(Log.INFO, TAG, "module loaded in process=${param.processName}")
     }
 
-    override fun onPackageLoaded(param: XposedModuleInterface.PackageLoadedParam) {
+    override fun onPackageReady(param: XposedModuleInterface.PackageReadyParam) {
         if (param.packageName != SYSTEMUI) return
 
-        // API 102 中，PackageLoadedParam 获取 ClassLoader 的正确方法是 getDefaultClassLoader()
-        val cl = param.defaultClassLoader ?: return
+        val cl = param.classLoader ?: return
         if (processedLoaders.putIfAbsent(cl, true) != null) return
 
-        log(Log.INFO, TAG, "SystemUI loaded, starting adaptive hook engine")
+        log(Log.INFO, TAG, "SystemUI loaded, starting hook engine")
 
         val candidates = listOf(
             "com.android.systemui.statusbar.phone.NotificationIconContainer",
@@ -64,7 +64,7 @@ class StatusBarTuner : XposedModule() {
                     }
                     result
                 }
-                log(Log.INFO, TAG, "HOOKED ${clazz.simpleName}.${m.name}(${m.parameterTypes.joinToString(",")})")
+                log(Log.INFO, TAG, "HOOKED ${clazz.simpleName}.${m.name}")
             } catch (t: Throwable) {
                 log(Log.WARN, TAG, "hook failed ${clazz.simpleName}.${m.name}: ${t.message}")
             }
@@ -81,9 +81,11 @@ class StatusBarTuner : XposedModule() {
 
             val density = view.resources.displayMetrics.density
             val offsetPx = spacingDp * density
-            val count = (view as android.view.ViewGroup).childCount
+            val vg = view as? ViewGroup ?: return
+            val count = vg.childCount
+            
             for (i in 0 until count) {
-                val child = view.getChildAt(i) ?: continue
+                val child = vg.getChildAt(i) ?: continue
                 if (offsetPx != 0f) {
                     child.translationX = child.translationX + offsetPx
                 }
@@ -92,7 +94,7 @@ class StatusBarTuner : XposedModule() {
                     child.scaleY = scale
                 }
             }
-            log(Log.DEBUG, TAG, "modified $count children offsetPx=$offsetPx scale=$scale")
+            log(Log.DEBUG, TAG, "modified $count children")
         } catch (t: Throwable) {
             log(Log.WARN, TAG, "applyModification failed: ${t.message}")
         }
