@@ -15,9 +15,17 @@ android {
         versionName = "1.0.0"
     }
 
+    // 配置使用 debug 签名
+    signingConfigs {
+        getByName("debug") {
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            // 强制 release 使用 debug 签名
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
@@ -30,6 +38,5 @@ android {
 }
 
 dependencies {
-    // 标准写法，从 Maven Central 拉取官方稳定版
     compileOnly("io.github.libxposed:api:102.0.0")
 }
